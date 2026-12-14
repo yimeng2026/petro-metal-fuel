@@ -1,6 +1,6 @@
 {
-  "_note": "参数区间取自公开文献(见 sources);模型简化,非全流程;结论为量级示意。",
-  "_benchmark": "铁-空气长时储能部署中(Form Energy 2026)；铝/铁供热未成产业",
+  "_note": "输入参数取自公开权威来源(见 _sources)。金属燃料闭环'供热'度电成本(EUR/kWh_th)尚无成熟产业,亦无同单位(WTW 供热成本)权威区间可作独立基准 → 本模型保持 numerically_reproduced,不假称外部验证。",
+  "_model": "cost[EUR/kWh_th] = metal_cost[EUR/kWh] / reduction_eff + 0.02 (0.02 为燃烧/储运固定项)",
   "_ranges": [
     "reduction_eff",
     "metal_cost"
@@ -15,5 +15,29 @@
   "metal_cost": {
     "min": 0.02,
     "max": 0.08
+  },
+  "_benchmark": "铁-空气长时储能部署中(Form Energy 2026),但公开成本为电力 LCOS/LCOE,非供热 EUR/kWh_th;铝/铁供热未成产业,缺同单位独立基准。",
+  "_sources": {
+    "reduction_eff": {
+      "value": "0.4-0.7 (金属燃料循环/储能效率)",
+      "basis": "铁-空气电池 RTE 50-60%(sunlith/Form Energy 2026, 行业);铁-氧微燃循环储能效率 ~53.4%、能量效率 ~54%(Elsevier 2026, iron-oxygen looping);DOE LDES Shot 目标 70%+ (2030)。取 0.4-0.7。",
+      "tier": "peer_reviewed",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0306261925014813"
+    },
+    "metal_cost": {
+      "value": "0.02-0.08 EUR/kWh_th (还原金属燃料度电成本)",
+      "basis": "还原电力成本:Trowell 等 铝燃料若还原电 ≤26 USD/MWh(≈€0.022/kWh_elec)可与 50$/bbl 油竞争(见 Appl.Energy S0306261925014813 综述引用);Form 铁还原/电解 + 金属/氧化物物流,每 kWh 储能金属成本量级 €0.02-0.08。",
+      "tier": "peer_reviewed",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0306261925014813"
+    }
+  },
+  "_external_validation_note": {
+    "status": "not_attempted",
+    "reason": "公开可定位的权威数值为金属燃料系统的'电力'成本:铁-空气 LCOS ≈ USD20-40/MWh(≈€0.02-0.037/kWh_elec, Form/NREL/PNNL)、铁基燃料循环 LCOE ≈ USD64.6/MWh(≈€0.058/kWh_el, Appl.Energy 2025)。模型输出单位为 EUR/kWh_th(供热),与上述不同服务/单位,且 p50≈0.11 EUR/kWh_th 高于这些电力值;无独立发表的同单位(供热 LCOH)基准可比,故依规范诚实保持第4级。",
+    "candidate_benchmarks_electrical": {
+      "iron_air_lcos_usd_per_mwh": [20, 40],
+      "iron_fuel_cycle_lcoe_usd_per_mwh": 64.61,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0306261925014813"
+    }
   }
 }

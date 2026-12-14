@@ -1,0 +1,135 @@
+{
+  "$schema": "https://github.com/yimeng2026/evidence-schema/blob/main/schemas/evidence-record.schema.json",
+  "schemaVersion": "1.0.0",
+  "id": "PETRO-METAL-LCOE-0002",
+  "title": "金属燃料闭环 供热度电成本 文献溯源重建(输入) — 缺同单位独立基准,诚实保持第4级",
+  "subject": "金属燃料 cost=metal_cost/reduction_eff+0.02,单位 EUR/kWh_th:输入(还原效率/金属度电成本)取自同行评审与行业来源并完成第二实现复算;但公开可定位基准均为'电力'LCOS/LCOE,非供热 EUR/kWh_th,无独立同单位区间可比。",
+  "level": "numerically_reproduced",
+  "levelClaim": {
+    "permits": [
+      "模型有不确定性分布且可被独立第二实现(Halton)在容差内复现",
+      "两个采样参数各有可定位的公开来源(Applied Energy 2025 / Form-NREL 铁空气)"
+    ],
+    "forbids": [
+      "称其为 externally_validated(未找到同单位 EUR/kWh_th 独立供热基准,且 p50 不属于任何已发表可比区间)",
+      "把铁-空气电力 LCOS(€0.02-0.037/kWh_el)或铁基循环 LCOE(≈€0.058/kWh_el)当作供热输出基准(单位/服务不同)",
+      "把 p50 当作产业化成本(铝/铁供热尚未成规模产业)"
+    ]
+  },
+  "synthetic": false,
+  "basis": "python 实执行 tools/metal_lcoe.py 与 tools/repro_independent.py;参数溯源见 data/params.example.json:_sources;源/参数/结果哈希登记。依 BATCH_SPEC '诚实优先',因无同单位独立基准,保持 numerically_reproduced。",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "模型有不确定性分布(p10/p50/p90)",
+      "status": "supported",
+      "evidenceRefs": [
+        "MC-1"
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Halton 第二实现与原 MC p50 一致(rel_dev 0.00% ≤ 5%)",
+      "status": "supported",
+      "evidenceRefs": [
+        "RP-1"
+      ]
+    },
+    {
+      "id": "C3",
+      "text": "p50=0.111 EUR/kWh_th 落在独立发表的同单位供热 LCOH 基准区间内",
+      "status": "unsupported",
+      "evidenceRefs": []
+    },
+    {
+      "id": "C4",
+      "text": "本证据达到 externally_validated(第5级)",
+      "status": "refuted",
+      "evidenceRefs": []
+    }
+  ],
+  "scope": {
+    "domain": "金属燃料闭环储能/供热, 输出 EUR/kWh_th",
+    "validWithin": "概念模型的输入溯源 + 数值复现;量级示意",
+    "excluded": [
+      "外部独立验证",
+      "产业化精算",
+      "与电力 LCOS/LCOE 的直接等同比较(单位/服务不同)"
+    ]
+  },
+  "sources": [
+    {
+      "id": "SRC-EFF",
+      "kind": "input_parameter",
+      "tier": "peer_reviewed",
+      "title": "Iron-based fuel cycle 5E analysis (Elsevier, Applied Energy, S0306261925014813, 2025)",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0306261925014813",
+      "value": "铁基燃料循环 LCOE ≈ 64.61 USD/MWh; 储能/能量效率 ~53-54%"
+    },
+    {
+      "id": "SRC-COST",
+      "kind": "input_parameter",
+      "tier": "industry",
+      "title": "Form Energy 铁-空气 (50-60% RTE, ~USD20/kWh 系统成本, LCOS USD20-40/MWh)",
+      "url": "https://sunlithenergy.com/iron-air-battery-lcos/",
+      "value": "RTE 50-60% (→ reduction_eff 0.4-0.7); 还原电 ≤26 USD/MWh 可竞争 (Trowell 等)"
+    },
+    {
+      "id": "NOTE-BENCH",
+      "kind": "external_benchmark_candidate",
+      "tier": "peer_reviewed",
+      "title": "候选基准均为电力单位, 不用于外部验证",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0306261925014813",
+      "value": "铁空气 LCOS USD20-40/MWh_el (≈€0.02-0.037/kWh_el); Fe-cycle LCOE 64.61 USD/MWh_el — 均非 EUR/kWh_th 供热"
+    }
+  ],
+  "attestation": {
+    "kind": "machine_receipt",
+    "attester": "petro self-run",
+    "at": "2026-12-14T15:28:08Z",
+    "note": "本机真实执行;同作者第二实现(Halton);因缺同单位(EUR/kWh_th)独立供热基准,依规范诚实保持第4级,不假称外部验证。"
+  },
+  "machineCheck": {
+    "id": "MC-1",
+    "tool": "python",
+    "version": "3.14.5",
+    "command": "python tools/metal_lcoe.py",
+    "workingDirectory": "petro-metal-fuel",
+    "sourceSha256": "40eb95977e6f91dc90e996c7d42fe2002713fdc1a05a205170b3d40d5b452baa",
+    "paramsSha256": "a9177fdd1cc4902fed65eb39f0becb437057fadd061abd8e0a709eca991c61de",
+    "receiptPayload": {
+      "exitCode": 0,
+      "result": {
+        "p10": 0.068,
+        "p50": 0.111,
+        "p90": 0.165,
+        "mean": 0.114,
+        "unit": "EUR/kWh_th",
+        "benchmark": "铁-空气长时储能部署中(Form Energy 2026),但公开成本为电力 LCOS/LCOE,非供热 EUR/kWh_th;铝/铁供热未成产业,缺同单位独立基准。"
+      }
+    },
+    "attested": false,
+    "mock": false
+  },
+  "reproduction": {
+    "id": "RP-1",
+    "inputSha256": "a9177fdd1cc4902fed65eb39f0becb437057fadd061abd8e0a709eca991c61de",
+    "outputSha256": "72e16e0ba9c82246b39de2c2d6681eccfa3fffe4782d9b6282a691bfd916644b",
+    "deterministic": true,
+    "environment": "python 3.14.5, stdlib only",
+    "command": "python tools/repro_independent.py",
+    "tolerance": "p50 相对偏差 ≤ 5%",
+    "original_p50": 0.111,
+    "independent_p50": 0.111,
+    "rel_dev": 0.0,
+    "method": "Halton 低差异 vs 伪随机蒙特卡洛"
+  },
+  "externalValidation": {
+    "id": "EXT-CHK-1",
+    "claim": "attempted: independent EUR/kWh_th benchmark for metal-fuel heat delivery",
+    "status": "not_performed",
+    "model_p50_eur_per_kwh_th": 0.111,
+    "reason": "公开权威数值均为金属燃料系统的'电力'成本(铁-空气 LCOS €0.02-0.037/kWh_el; Fe-cycle LCOE ≈€0.058/kWh_el),单位与服务与模型输出 EUR/kWh_th(供热)不一致;且 p50≈0.11 EUR/kWh_th 高于这些电力值。无同单位独立区间可比 → 不满足第5级条件。",
+    "verdict": "no_valid_benchmark"
+  }
+}

@@ -4,5 +4,5 @@
   "p90": 0.165,
   "mean": 0.114,
   "unit": "EUR/kWh_th",
-  "benchmark": "铁-空气长时储能部署中(Form Energy 2026)；铝/铁供热未成产业"
+  "benchmark": "铁-空气长时储能部署中(Form Energy 2026),但公开成本为电力 LCOS/LCOE,非供热 EUR/kWh_th;铝/铁供热未成产业,缺同单位独立基准。"
 }
